@@ -365,7 +365,9 @@ def _sentence(res: dict) -> str:
     metro = (f"by metro about {chat._span(mb['door_to_door_min']['lo'], mb['door_to_door_min']['hi'])} door to door"
              + (f" and about {rs(mb['cost_inr'])} including the ride to and from the station (an estimate)" if mb["cost_inr"] else ""))
     bus_bit = _bus_bit(res)
-    return f"{v['headline']}. {road[0].upper() + road[1:]}; {metro}.{bus_bit} " + (v["reasons"][0] + "." if v["reasons"] else "")
+    # reasons that only restate a mode's figures (rounded differently) are left out: the sentence has already said them
+    why = next((r for r in v["reasons"] if not r.startswith(("By ", "The bus crowd"))), "")
+    return f"{v['headline']}. {road[0].upper() + road[1:]}; {metro}.{bus_bit}" + (f" {why}." if why else "")
 
 
 def compare_extra(origin, dest, vehicle: str, lo_min: int, hi_min: int, day, providers, now: datetime) -> dict | None:
