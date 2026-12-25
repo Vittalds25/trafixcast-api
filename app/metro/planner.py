@@ -325,6 +325,7 @@ def plan(net: Net, origin: dict, dest: dict, start_hour: int, end_hour: int, wee
         umbrella_note = (f"We predict rain {when}. Please carry an umbrella: you may be walking or taking a Rapido or auto after the station.")
 
     legs, boards = [], dict(top["_bands"])
+    best_day = daytype(date.fromisoformat(first["date"]), bool(first["holiday"]))
     for leg in route.legs:
         ln = net.lines[leg.line]
         p = (net.stations[leg.stations[0]].get("platforms") or {}).get(leg.line, {}).get(f"towards_{leg.towards_id}") or {}
@@ -334,9 +335,10 @@ def plan(net: Net, origin: dict, dest: dict, start_hour: int, end_hour: int, wee
                      "stops": len(leg.stations) - 1, "towards": net.display(leg.towards_id), "towards_id": leg.towards_id,
                      "platform": {"number": p["number"] if verified else None, "confidence": p.get("confidence", "unknown"),
                                   "label": f"Towards {net.display(leg.towards_id)}"},
-                     "station_ids": leg.stations})
+                     "station_ids": leg.stations, "doors": [net.door_side(leg.line, s) for s in leg.stations],
+                     "hop_min": ln.get("avg_interstation_min", 2.0), "headway_min": net.headway(leg.line, best_day, now.hour * 60 + now.minute)[0]})
     transfers = [{"station_id": c.station_id, "display": net.display(c.station_id), "from_line": c.from_line, "to_line": c.to_line,
-                  "walk_min": round(c.walk_min), "note": f"Change to the {net.lines[c.to_line]['name']} towards "
+                  "walk_min": round(c.walk_min), "how": net.transfer_how(c.station_id, c.to_line), "note": f"Change to the {net.lines[c.to_line]['name']} towards "
                   f"{net.display(route.legs[i + 1].towards_id)}." + ("" if c.confidence == "verified" else " Walking time is approximate.")}
                  for i, c in enumerate(route.changes)]
     ride = round(sum((len(lg.stations) - 1) * net.lines[lg.line].get("avg_interstation_min", 2.0) for lg in route.legs))

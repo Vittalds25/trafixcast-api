@@ -336,7 +336,7 @@ def _compare(inp: dict, providers, said: list[str], now: datetime):
     if metro["available"]:
         mb = metro["best"]
         facts.update(metro_minutes=chat._span(mb["door_to_door_min"]["lo"], mb["door_to_door_min"]["hi"]), metro_fare_rupees=mb.get("fare_inr"),
-                     metro_cost_rupees={"lo": mb["cost_inr"]["lo"], "hi": mb["cost_inr"]["hi"]}, seat_chance=engine()["seat_phrase"][mb["crowd"]["level"]] if mb.get("crowd") else None,
+                     metro_cost_rupees={"lo": mb["cost_inr"]["lo"], "hi": mb["cost_inr"]["hi"]} if mb["cost_inr"] else None, seat_chance=engine()["seat_phrase"][mb["crowd"]["level"]] if mb.get("crowd") else None,
                      umbrella=bool(mb.get("umbrella")))
         text = _sentence(res)
     else:
@@ -362,8 +362,8 @@ def _sentence(res: dict) -> str:
     rs = lambda c: f"Rs {c['lo']}" if c["lo"] == c["hi"] else f"Rs {c['lo']} to {c['hi']}"
     road = (f"by road about {chat._span(rb['total_min']['lo'], rb['total_min']['hi'])}"
             + (f" and about {rs(rb['cost_inr'])} in fuel (an estimate)" if rb.get("cost_inr") else ""))
-    metro = (f"by metro about {chat._span(mb['door_to_door_min']['lo'], mb['door_to_door_min']['hi'])} door to door and about {rs(mb['cost_inr'])}"
-             " including the ride to and from the station (an estimate)")
+    metro = (f"by metro about {chat._span(mb['door_to_door_min']['lo'], mb['door_to_door_min']['hi'])} door to door"
+             + (f" and about {rs(mb['cost_inr'])} including the ride to and from the station (an estimate)" if mb["cost_inr"] else ""))
     bus_bit = _bus_bit(res)
     return f"{v['headline']}. {road[0].upper() + road[1:]}; {metro}.{bus_bit} " + (v["reasons"][0] + "." if v["reasons"] else "")
 

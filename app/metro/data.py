@@ -74,6 +74,7 @@ class Net:
         self.fares = (fares or {}).get("fares", {})
         self.updated = str(network.get("updated", ""))
         self.lines = {x["id"]: x for x in network["lines"]}
+        self.doors = network.get("doors") or {}
         self.stations = {s["id"]: s for s in network["stations"]}
         self.order = {lid: list(x["stations"]) for lid, x in self.lines.items()}
         self.pos = {(lid, sid): i for lid, ids in self.order.items() for i, sid in enumerate(ids)}
@@ -91,6 +92,18 @@ class Net:
             for text in [sid, s.get("name"), s.get("display"), *s.get("aliases", []), *s.get("codes", [])]:
                 if text:
                     self.index.setdefault(norm(text), set()).add(sid)
+
+    def door_side(self, lid: str, sid: str) -> str | None:
+        """Which side of the train opens there ("left"/"right"), None when we have no door data."""
+        if not self.doors:
+            return None
+        return "right" if sid in self.doors.get("right", {}).get(lid, []) else self.doors.get("default")
+
+    def transfer_how(self, sid: str, to_line: str) -> str | None:
+        for x in self.stations[sid].get("interchange") or []:
+            if (x.get("how") or {}).get(to_line):
+                return x["how"][to_line]
+        return None
 
     # ---- stations
     def operational(self, sid: str) -> bool:
