@@ -209,6 +209,8 @@ def _dur(minutes) -> str:
 
 def _span(lo, hi) -> str:
     """"54 to 62 min", or "54 min to 1 hr 2 min" once the upper figure reaches an hour."""
+    if round(lo) == round(hi):
+        return f"{round(lo)} min" if round(hi) < 60 else _dur(lo)
     return f"{round(lo)} to {round(hi)} min" if round(hi) < 60 else f"{_dur(lo)} to {_dur(hi)}"
 
 

@@ -12,6 +12,7 @@ import httpx
 from fastapi import APIRouter, Header, HTTPException, Request
 from pydantic import BaseModel, Field, field_validator
 
+from app.bus.data import get_bus
 from app.config import get_settings
 from app.limits import limiter
 from app.metro.data import get_net
@@ -71,7 +72,13 @@ class Push(BaseModel):
 
 
 def message(net, a: Alert) -> dict:
-    """The words of an alert, from our own station data (the visitor never supplies text)."""
+    """The words of an alert, from our own station and stop data (the visitor never supplies text)."""
+    if a.line == "bus":  # station_id is then the stop's number in the bus data
+        stops = get_bus().stops
+        if not (a.station_id.isdecimal() and int(a.station_id) < len(stops)):
+            raise HTTPException(422, "We do not know that stop.")
+        return {"title": f"Next stop {stops[int(a.station_id)][0]}",
+                "body": ("Get ready to change buses." if a.kind == "change" else "Get ready, this is your stop.") + " Timed from the timetable."}
     if a.station_id not in net.stations or a.line not in net.lines:
         raise HTTPException(422, "We do not know that station.")
     side = net.door_side(a.line, a.station_id)
