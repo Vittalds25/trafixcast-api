@@ -1,8 +1,8 @@
 version: 1
-updated: '2026-10-17'
+updated: '2026-12-25'
 network_notes: 'Operational lines as of 2026-10-17 per sources: Purple (Challaghatta-Whitefield, 37 stations, full since 2023-10-09), Green (Madavara-Silk Institute, 32 stations, full since 2024-11-07),
   Yellow (RV Road-Bommasandra, 16 stations, opened 2025-08-10). 83 unique stations (Majestic and RV Road are shared). Pink Line (Kalena Agrahara-Tavarekere elevated part) was reported ready but awaiting
-  approval/opening (Sep 2026, unconfirmed) and Blue Line is under construction; neither appears in the ridership data (Aug-Sep 2025), so neither is included. Line order was verified against the Travelled
+  approval/opening (Sep 2026, unconfirmed) and Blue Line is under construction; it was not in the ridership data (Aug-Sep 2025). The Pink Line elevated stretch (6 stations) opened 2026-11-14 and was added 2026-12-25 with no crowd data, and fares only within the stretch. Line order was verified against the Travelled
   Stations column of stationpair-hourly-enhanced for all pairs on each line and across both interchanges (0 mismatches). Timings/headways are the best public information found; BMRCL timetable pages were
   not machine-readable, so most are marked inferred. Frequencies change often; show "typical". Yellow headway reflects Dec 2025; ridership data for Yellow covers only its first 2 months.'
 lines:
@@ -351,6 +351,84 @@ lines:
     source: https://en.wikipedia.org/wiki/Yellow_Line_(Namma_Metro)
     confidence: inferred
     note: 19.15 km, 15 hops, 35 km/h network avg -> ~2.2 incl. dwell
+- id: pink
+  name: Pink Line
+  colour: '#c2185b'
+  terminals:
+  - kalena-agrahara
+  - tavarekere
+  stations:
+  - kalena-agrahara
+  - hulimavu
+  - bilekahalli-iimb
+  - jp-nagar-4th-phase
+  - jayadeva-hospital
+  - tavarekere
+  first_train:
+    a_to_b:
+      time: '06:00'
+      sunday: '07:00'
+      source: https://sundayguardianlive.com/india/bengaluru-metro-pink-line-begins-passenger-services-check-all-18-stations-route-timings-interchange-fare-details-everything-commuters-need-to-know-321690/
+      confidence: inferred
+      note: Opening-week report (Nov 2026); not an official timetable.
+    b_to_a:
+      time: '06:00'
+      sunday: '07:00'
+      source: https://sundayguardianlive.com/india/bengaluru-metro-pink-line-begins-passenger-services-check-all-18-stations-route-timings-interchange-fare-details-everything-commuters-need-to-know-321690/
+      confidence: inferred
+      note: Opening-week report (Nov 2026); not an official timetable.
+  last_train:
+    a_to_b:
+      time: '22:50'
+      source: https://bengalurumetro.in/stations/iimb-metro-station.html
+      confidence: inferred
+      note: Reported as BMRCL's published schedule.
+    b_to_a:
+      time: '22:54'
+      source: https://bengalurumetro.in/stations/iimb-metro-station.html
+      confidence: inferred
+      note: Reported as BMRCL's published schedule.
+  headway_min:
+    weekday:
+    - from: '06:00'
+      to: '23:00'
+      min: 8
+      source: https://bengalurumetro.in/news/pink-line-public-service-november-14-trains-every-8-minutes.html
+      confidence: inferred
+      note: Frequency announced for the opening.
+    saturday:
+    - from: '06:00'
+      to: '23:00'
+      min: 8
+      source: https://bengalurumetro.in/news/pink-line-public-service-november-14-trains-every-8-minutes.html
+      confidence: inferred
+      note: Frequency announced for the opening.
+    sunday:
+    - from: '06:00'
+      to: '23:00'
+      min: 8
+      source: https://bengalurumetro.in/news/pink-line-public-service-november-14-trains-every-8-minutes.html
+      confidence: inferred
+      note: Frequency announced for the opening.
+  avg_interstation_min: 2.3
+  train:
+    cars: 6
+    note: Capacity not published; no ridership data yet, so no crowd estimate.
+doors:
+  default: left
+  confidence: inferred
+  source: Wikipedia station layout tables (Namma Metro station pages), read December 2026
+  note: Normal platforms only; a train using an extra peak-hour platform can differ.
+  right:
+    purple:
+    - krantivira-sangolli-rayanna-railway-station
+    - sir-m-visvesvaraya-stn-central-college
+    - dr-b-r-ambedkar-station-vidhana-soudha
+    - cubbon-park
+    green:
+    - nadaprabhu-kempegowda-station-majestic
+    - chickpete
+    - krishna-rajendra-market
 stations:
 - id: attiguppe
   name: Attiguppe
@@ -1150,6 +1228,7 @@ stations:
   - JDHP
   lines:
   - yellow
+  - pink
   lat: 12.91673
   lon: 77.59997
   geo_confidence: verified
@@ -1167,6 +1246,24 @@ stations:
         confidence: unknown
         source: null
         note: Platform number not published in sources found; check the station display.
+    pink:
+      towards_kalena-agrahara:
+        number: null
+        confidence: unknown
+        source: null
+        note: Check the station display.
+      towards_tavarekere:
+        number: null
+        confidence: unknown
+        source: null
+        note: Check the station display.
+  interchange:
+  - from: yellow
+    to: pink
+    walk_min: 5
+    source: https://en.wikipedia.org/wiki/Jayadeva_Hospital_metro_station
+    confidence: inferred
+    note: No published walking time. Assumption for a stacked interchange; treat as approximate.
 - id: jayanagar
   name: Jayanagar
   display: Jayanagar
@@ -1730,6 +1827,9 @@ stations:
   - from: purple
     to: green
     walk_min: 5
+    how:
+      green: Stay inside the ticket gates. Follow the Green Line signs and go one level down.
+      purple: Stay inside the ticket gates. Follow the Purple Line signs and go one level up.
     source: https://en.wikipedia.org/wiki/Namma_Metro
     confidence: inferred
     note: 'No published walking time. Assumption: Majestic is a large same-complex interchange (Purple Platforms 1-2, Green 3-4 per Wikipedia), 5 min incl. stairs/escalators. Treat as approximate.'
@@ -2514,3 +2614,126 @@ stations:
         confidence: unknown
         source: null
         note: Platform number not published in sources found; check the station display.
+- id: kalena-agrahara
+  name: Kalena Agrahara
+  display: Kalena Agrahara
+  aliases:
+  - Gottigere
+  codes:
+  - GTGR
+  lines:
+  - pink
+  lat: 12.87158
+  lon: 77.59363
+  geo_confidence: inferred
+  geo_source: https://en.wikipedia.org/wiki/Kalena_Agrahara_metro_station
+  status: operational
+  platforms:
+    pink:
+      towards_tavarekere:
+        number: null
+        confidence: unknown
+        source: null
+        note: Check the station display.
+- id: hulimavu
+  name: Hulimavu
+  display: Hulimavu
+  aliases: []
+  codes:
+  - HIMU
+  lines:
+  - pink
+  lat: 12.88108
+  lon: 77.59579
+  geo_confidence: inferred
+  geo_source: https://en.wikipedia.org/wiki/Hulimavu_metro_station
+  status: operational
+  platforms:
+    pink:
+      towards_kalena-agrahara:
+        number: null
+        confidence: unknown
+        source: null
+        note: Check the station display.
+      towards_tavarekere:
+        number: null
+        confidence: unknown
+        source: null
+        note: Check the station display.
+- id: bilekahalli-iimb
+  name: Bilekahalli-IIMB
+  display: Bilekahalli-IIMB
+  aliases:
+  - IIMB
+  - IIM Bangalore
+  - Bilekahalli
+  codes:
+  - IIMB
+  lines:
+  - pink
+  lat: 12.89564
+  lon: 77.59967
+  geo_confidence: inferred
+  geo_source: https://en.wikipedia.org/wiki/IIMB_metro_station
+  status: operational
+  platforms:
+    pink:
+      towards_kalena-agrahara:
+        number: null
+        confidence: unknown
+        source: null
+        note: Check the station display.
+      towards_tavarekere:
+        number: null
+        confidence: unknown
+        source: null
+        note: Check the station display.
+- id: jp-nagar-4th-phase
+  name: JP Nagar 4th Phase
+  display: JP Nagar 4th Phase
+  aliases:
+  - NS Palya
+  - NS Palya JP Nagar 4th Phase
+  codes: []
+  lines:
+  - pink
+  lat: 12.90984
+  lon: 77.60024
+  geo_confidence: inferred
+  geo_source: https://en.wikipedia.org/wiki/JP_Nagar_4th_Phase_metro_station
+  status: operational
+  platforms:
+    pink:
+      towards_kalena-agrahara:
+        number: null
+        confidence: unknown
+        source: null
+        note: Check the station display.
+      towards_tavarekere:
+        number: null
+        confidence: unknown
+        source: null
+        note: Check the station display.
+- id: tavarekere
+  name: Tavarekere
+  display: Tavarekere
+  aliases:
+  - SG Palya
+  - Suddagunte Palya
+  - Swagath Cross
+  codes:
+  - SGRC
+  lines:
+  - pink
+  lat: 12.92942
+  lon: 77.60049
+  geo_confidence: inferred
+  geo_source: https://en.wikipedia.org/wiki/Tavarekere_metro_station
+  status: operational
+  platforms:
+    pink:
+      towards_kalena-agrahara:
+        number: null
+        confidence: unknown
+        source: null
+        note: Check the station display.
