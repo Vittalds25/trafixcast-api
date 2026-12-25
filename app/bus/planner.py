@@ -128,7 +128,10 @@ def _leg(bus: Bus, pi: int, i: int, j: int, t_at: float, day_type: str = "weekda
     return {
         "crowd": guess, "route": short, "route_name": long, "class": cls, "class_label": CLASS_LABEL[cls], "ac": cls in AC, "towards": head,
         "board": {"name": sa[0], "towards": sa[4], "lat": sa[1], "lon": sa[2]}, "alight": {"name": sb[0], "towards": sb[4], "lat": sb[1], "lon": sb[2]},
-        "stops": j - i, "board_time": hhmm(board), "alight_time": hhmm(alight), "ride_min": round(ride), "stand_min": round(dwell), "wait_min": round(board - t_at),
+        "stops": j - i,
+        # every stop on board, for the ride view: [stop number, name, lat, lon, minutes after boarding]
+        "path": [[stops[k], *bus.stops[stops[k]][:3], round(_ride(bus, pi, i, k, bus_kmh, guess["level"])[0], 1) if k > i else 0] for k in range(i, j + 1)],
+        "board_time": hhmm(board), "alight_time": hhmm(alight), "ride_min": round(ride), "stand_min": round(dwell), "wait_min": round(board - t_at),
         "next_buses": [hhmm(deps[x] + off[i]) for x in range(k, min(k + 3, len(deps)))], "every_min": _every(deps, k),
         "fare_inr": fare, "fare_source": fare_src, "free_for_eligible_women": cls == "ordinary",
         "_board": board, "_alight": alight,

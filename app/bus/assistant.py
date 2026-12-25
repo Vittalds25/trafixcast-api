@@ -92,9 +92,9 @@ def _text(plan: dict, shakti: bool) -> str:
                (f"; in all about Rs {total['lo'] if total['lo'] == total['hi'] else str(total['lo']) + ' to ' + str(total['hi'])} door to door (an estimate)." if total else "."))
     cmp = plan["compare"]
     if cmp["ordinary"] and cmp["ac"]:
-        o, a = cmp["ordinary"], cmp["ac"]
-        out.append(f"Ordinary ({o['routes']}): about {_dur(o['total_min'])}" + (f", Rs {round(o['fare_inr'])}" if o["fare_inr"] is not None else "") +
-                   f". AC ({a['routes']}): about {_dur(a['total_min'])}" + (f", Rs {round(a['fare_inr'])}" if a["fare_inr"] is not None else "") + ".")
+        said = " then ".join(lg["route"] for lg in legs)  # that bus is described above: only give the figures of the other one
+        out += [f"{name} ({x['routes']}): about {_dur(x['total_min'])}" + (f", Rs {round(x['fare_inr'])}" if x["fare_inr"] is not None else "") + "."
+                for name, x in (("Ordinary", cmp["ordinary"]), ("AC", cmp["ac"])) if x["routes"] != said]
     out.append(f"Our guess for the crowd: {best['crowd']['label'].lower()}. Times are scheduled, not live.")
     if plan["day"]["type"] != "weekday":
         out.append((plan["day"]["holiday"] + " is a public holiday" if plan["day"]["holiday"] else plan["day"]["label"] + " is a weekend") + ", so commuter crowds are lighter.")
