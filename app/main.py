@@ -13,6 +13,7 @@ from app.limits import limiter
 from app.metro_api import router as metro_router
 from app import localplaces
 from app.metro_api import warm as metro_warm
+from app.ride_api import router as ride_router
 from app.preflight import enforce
 
 
@@ -83,6 +84,7 @@ app.include_router(router)
 app.include_router(metro_router)
 app.include_router(compare_router)
 app.include_router(bus_router)
+app.include_router(ride_router)
 
 
 @app.middleware("http")

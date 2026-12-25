@@ -21,6 +21,14 @@ class Settings(BaseSettings):
     chat_model: str = "gemini-3.5-flash-lite"  # small and cheap; the assistant only picks a tool and words a short reply
     daily_chat_budget: int = 300  # assistant messages per day for the whole site, so a flood cannot run up the bill
     trust_forwarded_for: bool = False  # true only behind Cloud Run or a similar proxy; see app/limits.py
+    # locked-phone ride alerts (app/ride_api.py): off until the two VAPID keys are set; production also needs the QStash three
+    vapid_public_key: str = ""
+    vapid_private_key: str = ""
+    vapid_contact: str = "https://trafixcast.com"
+    qstash_token: str = ""
+    qstash_url: str = "https://qstash.upstash.io"
+    public_api_url: str = ""
+    ride_push_secret: str = ""
 
 
 @lru_cache
